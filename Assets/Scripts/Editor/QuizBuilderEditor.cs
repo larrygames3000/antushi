@@ -37,6 +37,8 @@ namespace WayuuQuiz.Editor
         public static void BuildQuizInCurrentScene(bool forceRebuild)
         {
             Scene activeScene = EditorSceneManager.GetActiveScene();
+            if (!string.Equals(activeScene.name, "Ui", StringComparison.OrdinalIgnoreCase)
+                || EditorApplication.isPlayingOrWillChangePlaymode) return;
 
             // Find existing Quiz or informaciones
             GameObject quizRoot = GameObject.Find("Quiz");
@@ -216,7 +218,7 @@ namespace WayuuQuiz.Editor
                 );
             }
 
-            // E. Next Button ("Siguiente ▶")
+            // E. Next Button
             GameObject nextBtnGO = CreateUIObject("NextButton", qPanelGO.transform);
             RectTransform nextBtnRT = nextBtnGO.GetComponent<RectTransform>();
             SetAnchorTop(nextBtnRT, new Vector2(0, -815), new Vector2(340, 65));
@@ -243,7 +245,7 @@ namespace WayuuQuiz.Editor
             GameObject nextTextGO = CreateUIObject("Text", nextBtnGO.transform);
             SetStretch(nextTextGO.GetComponent<RectTransform>());
             TextMeshProUGUI nextBtnTMP = nextTextGO.AddComponent<TextMeshProUGUI>();
-            SetupTMP(nextBtnTMP, font, "Siguiente ▶", 24, TextAlignmentOptions.Center, new Color32(245, 230, 206, 255), true);
+            SetupTMP(nextBtnTMP, font, "Siguiente", 24, TextAlignmentOptions.Center, new Color32(245, 230, 206, 255), true);
             nextBtnGO.SetActive(false);
 
             // -------------------------------------------------------------
@@ -309,7 +311,7 @@ namespace WayuuQuiz.Editor
             rMsgTMP.fontSizeMin = 18;
             rMsgTMP.fontSizeMax = 24;
 
-            // Restart Button ("↺ Reiniciar Quiz")
+            // Restart Button ("Volver a intentar")
             GameObject restartBtnGO = CreateUIObject("RestartButton", rPanelGO.transform);
             RectTransform restartBtnRT = restartBtnGO.GetComponent<RectTransform>();
             SetAnchorTop(restartBtnRT, new Vector2(0, -700), new Vector2(360, 70));
@@ -333,7 +335,7 @@ namespace WayuuQuiz.Editor
             GameObject restartTextGO = CreateUIObject("Text", restartBtnGO.transform);
             SetStretch(restartTextGO.GetComponent<RectTransform>());
             TextMeshProUGUI restartBtnTMP = restartTextGO.AddComponent<TextMeshProUGUI>();
-            SetupTMP(restartBtnTMP, font, "↺ Reiniciar Quiz", 25, TextAlignmentOptions.Center, new Color32(245, 230, 206, 255), true);
+            SetupTMP(restartBtnTMP, font, "Volver a intentar", 25, TextAlignmentOptions.Center, new Color32(245, 230, 206, 255), true);
 
             rPanelGO.SetActive(false);
 
