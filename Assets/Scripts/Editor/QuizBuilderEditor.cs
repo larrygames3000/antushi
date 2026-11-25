@@ -57,6 +57,9 @@ namespace WayuuQuiz.Editor
                 return;
             }
 
+            if (!forceRebuild && quizRoot.GetComponentInChildren<QuizManager>(true) != null)
+                return;
+
             // Unpack prefab instance if it is one so modifications save cleanly
             if (PrefabUtility.IsPartOfPrefabInstance(quizRoot))
             {
@@ -138,19 +141,7 @@ namespace WayuuQuiz.Editor
                 }
             }
 
-            // Check if QuestionPanel already exists
             Transform existingQPanel = canvasGO.transform.Find("QuestionPanel");
-            if (existingQPanel != null && !forceRebuild)
-            {
-                Debug.Log("[QuizBuilder] QuestionPanel ya existe. Verificando QuizManager...");
-                QuizManager existingQm = canvasGO.GetComponent<QuizManager>();
-                if (existingQm != null)
-                {
-                    existingQm.EnsureDefaultQuestions();
-                    return;
-                }
-            }
-
             // If rebuilding, destroy previous panels
             if (existingQPanel != null) Undo.DestroyObjectImmediate(existingQPanel.gameObject);
             Transform existingRPanel = canvasGO.transform.Find("ResultsPanel");
@@ -375,6 +366,7 @@ namespace WayuuQuiz.Editor
 
             // Populate the questions
             qm.EnsureDefaultQuestions();
+            qm.ApplyReadablePresentation();
 
             // Save as Prefab
             try

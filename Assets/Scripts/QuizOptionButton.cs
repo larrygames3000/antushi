@@ -48,6 +48,29 @@ namespace WayuuQuiz
 
         public int OptionIndex => optionIndex;
 
+        internal void ApplyReadablePresentation()
+        {
+            normalBgColor = new Color32(63, 42, 31, 255);
+            normalFrameColor = new Color32(224, 174, 118, 255);
+            normalBadgeColor = new Color32(132, 56, 32, 255);
+            normalTextColor = QuizManager.Cream;
+            hoverBgColor = new Color32(94, 54, 35, 255);
+            hoverFrameColor = QuizManager.Cream;
+            correctBgColor = new Color32(30, 77, 45, 255);
+            correctBadgeColor = new Color32(42, 99, 52, 255);
+            incorrectBgColor = new Color32(115, 35, 31, 255);
+            incorrectBadgeColor = new Color32(148, 46, 40, 255);
+
+            QuizManager.ConfigureText(letterText, 35, 35, normalTextColor);
+            QuizManager.ConfigureText(answerText, 31, 36, normalTextColor);
+            if (TryGetComponent(out LayoutElement layout))
+            {
+                layout.minHeight = layout.preferredHeight = 94;
+            }
+
+            ApplyColors(normalBgColor, normalFrameColor, normalBadgeColor, normalTextColor);
+        }
+
         private void Awake()
         {
             if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
@@ -106,9 +129,8 @@ namespace WayuuQuiz
             }
             else
             {
-                // Other options fade out slightly
+                // Keep the other answers legible after the selection.
                 ApplyColors(normalBgColor, normalFrameColor, normalBadgeColor, normalTextColor);
-                if (canvasGroup != null) canvasGroup.alpha = 0.45f;
                 AnimateScale(1f, 0.1f);
             }
         }

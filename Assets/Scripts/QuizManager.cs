@@ -22,6 +22,11 @@ namespace WayuuQuiz
 
     public class QuizManager : MonoBehaviour
     {
+        internal static readonly Color32 Cream = new Color32(255, 245, 225, 255);
+        private static readonly Color32 Gold = new Color32(255, 212, 154, 255);
+        private static readonly Color32 Mint = new Color32(185, 247, 181, 255);
+        private static readonly Color32 Coral = new Color32(255, 192, 175, 255);
+
         [Header("Canvas & Paneles")]
         [SerializeField] private Canvas quizCanvas;
         [SerializeField] private GameObject questionPanel;
@@ -64,6 +69,7 @@ namespace WayuuQuiz
         {
             EnsureDefaultQuestions();
             EnsurePokeInteractionSupport();
+            ApplyReadablePresentation();
         }
 
         private void Start()
@@ -104,6 +110,82 @@ namespace WayuuQuiz
                     pointableCanvas.InjectCanvas(quizCanvas);
                 }
             }
+        }
+
+        public void ApplyReadablePresentation()
+        {
+            ConfigureText(indicatorText, 36, 36, Gold);
+            ConfigureText(questionText, 36, 44, Cream);
+            ConfigureText(feedbackText, 28, 32, Cream);
+            ConfigureText(nextButtonText, 36, 36, Cream);
+            ConfigureText(resultsTitleText, 48, 48, Gold);
+            ConfigureText(scoreText, 36, 36, Gold);
+            ConfigureText(percentageText, 32, 32, Cream);
+            ConfigureText(correctCountText, 32, 32, Mint);
+            ConfigureText(incorrectCountText, 32, 32, Coral);
+            ConfigureText(resultMessageText, 32, 36, Cream);
+            if (restartButton != null)
+            {
+                ConfigureText(restartButton.GetComponentInChildren<TextMeshProUGUI>(true), 36, 36, Cream);
+            }
+
+            PlaceBelowHeader(indicatorText?.rectTransform, 800, 182, 45);
+            PlaceBelowHeader(questionText?.rectTransform, 800, 230, 144);
+            PlaceBelowHeader(feedbackText?.rectTransform, 800, 791, 58);
+            PlaceBelowHeader(nextButton?.transform as RectTransform, 440, 850, 73);
+            PlaceBelowHeader(resultsTitleText?.rectTransform, 800, 204, 64);
+            PlaceBelowHeader(resultsPanel?.transform.Find("Separator") as RectTransform, 600, 275, 4);
+            PlaceBelowHeader(resultMessageText?.rectTransform, 780, 580, 170);
+            PlaceBelowHeader(restartButton?.transform as RectTransform, 460, 775, 78);
+
+            var statsCard = scoreText != null ? scoreText.transform.parent as RectTransform : null;
+            PlaceBelowHeader(statsCard, 740, 296, 265);
+            if (statsCard != null && statsCard.Find("Frame") is RectTransform frame)
+            {
+                if (!frame.TryGetComponent(out LayoutElement decoration))
+                    decoration = frame.gameObject.AddComponent<LayoutElement>();
+                decoration.ignoreLayout = true;
+            }
+
+            foreach (QuizOptionButton option in optionButtons)
+            {
+                if (option != null) option.ApplyReadablePresentation();
+            }
+
+            if (optionButtons.Length > 0 && optionButtons[0] != null
+                && optionButtons[0].transform.parent is RectTransform options)
+            {
+                PlaceBelowHeader(options, 800, 376, 412);
+                if (options.TryGetComponent(out VerticalLayoutGroup layout))
+                {
+                    layout.spacing = 10;
+                    layout.childControlHeight = true;
+                    layout.childForceExpandHeight = false;
+                }
+            }
+        }
+
+        internal static void ConfigureText(TextMeshProUGUI text, float minSize, float maxSize, Color32 color)
+        {
+            if (text == null) return;
+
+            text.fontStyle &= ~FontStyles.Bold;
+            text.fontSize = maxSize;
+            text.fontSizeMin = minSize;
+            text.fontSizeMax = maxSize;
+            text.enableAutoSizing = minSize < maxSize;
+            text.color = color;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.raycastTarget = false;
+        }
+
+        private static void PlaceBelowHeader(RectTransform rect, float width, float top, float height)
+        {
+            if (rect == null) return;
+
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -top);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         public void EnsureDefaultQuestions()
@@ -261,7 +343,7 @@ namespace WayuuQuiz
                 if (feedbackText != null)
                 {
                     feedbackText.text = "¡Correcto! Excelente elección.";
-                    feedbackText.color = new Color32(76, 175, 80, 255); // Green
+                    feedbackText.color = Mint;
                     feedbackText.gameObject.SetActive(true);
                 }
             }
@@ -271,7 +353,7 @@ namespace WayuuQuiz
                 if (feedbackText != null)
                 {
                     feedbackText.text = $"Incorrecto. La respuesta correcta era la opción {correctLetter}.";
-                    feedbackText.color = new Color32(239, 83, 80, 255); // Red/Coral
+                    feedbackText.color = Coral;
                     feedbackText.gameObject.SetActive(true);
                 }
             }
