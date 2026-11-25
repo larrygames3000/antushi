@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // Presenta el estado de Progreso. Los botones de lectura siguen registrando
 // cada pilar mediante los métodos públicos de PilarProgreso.
@@ -12,6 +13,10 @@ public class MisionRancheriaUI : MonoBehaviour
     [SerializeField] private CanvasGroup grupo;
     [SerializeField] private TMP_Text titulo;
     [SerializeField] private TMP_Text objetivos;
+    [SerializeField] private TMP_Text contador;
+    [SerializeField] private Image barraProgreso;
+    [SerializeField] private GameObject contenedorBarra;
+    [SerializeField] private GameObject canvasHUD;
     [SerializeField] private GameObject botonFinal;
     [SerializeField] private GameObject quizPrefab;
 
@@ -19,43 +24,92 @@ public class MisionRancheriaUI : MonoBehaviour
     private Etapa etapa;
     private Vector2 posicion;
     private Coroutine transicion;
+    private int ultimoEstadoVisual = -1;
+
+    private void Awake()
+    {
+        if (canvasHUD == null && panel != null)
+        {
+            Canvas parentCanvas = panel.GetComponentInParent<Canvas>(true);
+            if (parentCanvas != null) canvasHUD = parentCanvas.gameObject;
+        }
+
+        if (contenedorBarra == null && barraProgreso != null && barraProgreso.transform.parent != null)
+            contenedorBarra = barraProgreso.transform.parent.gameObject;
+    }
 
     private void Start()
     {
-        posicion = panel.anchoredPosition;
-        botonFinal.SetActive(false);
-        progreso.ProgresoCambiado += Refrescar;
-        EscribirExploracion();
-        transicion = StartCoroutine(Deslizar(true));
+        if (panel != null) posicion = panel.anchoredPosition;
+        if (botonFinal != null) botonFinal.SetActive(false);
+
+        if (progreso != null)
+            progreso.ProgresoCambiado += Refrescar;
+
         Refrescar();
+        transicion = StartCoroutine(Deslizar(true));
     }
 
     private void OnDestroy()
     {
-        if (progreso) progreso.ProgresoCambiado -= Refrescar;
+        if (progreso != null) progreso.ProgresoCambiado -= Refrescar;
     }
 
     private void Refrescar()
     {
-        if (etapa != Etapa.Exploracion) return;
-        EscribirExploracion();
-        if (!progreso.SextoDesbloqueado) return;
+        if (etapa != Etapa.Exploracion || progreso == null) return;
+
+        int estadoActual = ObtenerMascaraEstado();
+        if (estadoActual != ultimoEstadoVisual)
+        {
+            ultimoEstadoVisual = estadoActual;
+            EscribirExploracion();
+        }
+
+        if (progreso.Completados < 5) return;
+
         etapa = Etapa.Descubrimiento;
         if (transicion != null) StopCoroutine(transicion);
         StartCoroutine(Descubrir());
     }
 
+    private int ObtenerMascaraEstado()
+    {
+        int mascara = 0;
+        for (int i = 1; i <= 5; i++)
+        {
+            if (progreso.EstaCompleto(i))
+                mascara |= 1 << (i - 1);
+        }
+        return mascara;
+    }
+
     private void EscribirExploracion()
     {
-        titulo.text = "Recorre la ranchería";
-        string lista = $"Presiona el botón de cada pilar y lee atentamente la información ({progreso.Completados}/5).";
+        int completados = progreso.Completados;
+
+        if (titulo != null)
+            titulo.text = "Recorre la ranchería";
+
+        string lista = $"Presiona el botón de cada pilar y lee atentamente la información ({completados}/5).";
         for (int numero = 1; numero <= 5; numero++)
         {
             lista += progreso.EstaCompleto(numero)
-                ? $"\n<color=#F6E6CE99>[x]  Pilar {numero}</color>"
+                ? $"\n<color=#81C784>[x]  Pilar {numero} completado</color>"
                 : $"\n[  ]  Pilar {numero}";
         }
-        objetivos.text = lista;
+
+        if (objetivos != null)
+            objetivos.text = lista;
+
+        if (contador != null)
+            contador.text = $"{completados}/5";
+
+        if (contenedorBarra != null && !contenedorBarra.activeSelf)
+            contenedorBarra.SetActive(true);
+
+        if (barraProgreso != null)
+            barraProgreso.fillAmount = completados / 5f;
     }
 
     private IEnumerator Descubrir()
@@ -64,35 +118,45 @@ public class MisionRancheriaUI : MonoBehaviour
         panel.anchoredPosition = posicion;
         yield return new WaitForSecondsRealtime(0.7f);
         yield return Deslizar(false);
+
+        if (contenedorBarra != null) contenedorBarra.SetActive(false);
+        if (contador != null) contador.text = "5/5";
+
         titulo.text = "¡Acaba de aparecer un sexto pilar!";
         objetivos.text = "";
-        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 100);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 108f);
         yield return Deslizar(true);
-        yield return new WaitForSecondsRealtime(2);
+        yield return new WaitForSecondsRealtime(2f);
         yield return Deslizar(false);
+
         titulo.text = "Completa el desafío final";
         objetivos.text = "Presiona el botón del sexto pilar.\nLee las instrucciones y completa el quiz sobre la cultura Wayuu.";
-        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 204);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 210f);
         yield return Deslizar(true);
+
         etapa = Etapa.Desafio;
-        botonFinal.SetActive(true);
+        if (botonFinal != null) botonFinal.SetActive(true);
     }
 
     public void AbrirQuiz()
     {
-        if (etapa != Etapa.Desafio || !progreso.SextoDesbloqueado) return;
+        if (etapa != Etapa.Desafio || progreso == null || progreso.Completados < 5) return;
         etapa = Etapa.Quiz;
-        botonFinal.SetActive(false);
+        if (botonFinal != null) botonFinal.SetActive(false);
         StartCoroutine(PresentarQuiz());
     }
 
     private IEnumerator PresentarQuiz()
     {
         yield return Deslizar(false);
-        panel.gameObject.SetActive(false);
+        if (panel != null) panel.gameObject.SetActive(false);
+        if (canvasHUD != null) canvasHUD.SetActive(false);
+
         // Fijar el cuestionario en el mundo permite acercar la mano sin que el panel se aleje.
         var quiz = Instantiate(quizPrefab, vista.position, Quaternion.Euler(0, vista.eulerAngles.y, 0));
-        quiz.GetComponentInChildren<Canvas>().worldCamera = vista.GetComponent<Camera>();
+        Canvas quizCanvas = quiz.GetComponentInChildren<Canvas>();
+        if (quizCanvas != null && vista != null)
+            quizCanvas.worldCamera = vista.GetComponent<Camera>();
     }
 
     private IEnumerator Deslizar(bool entrar)
