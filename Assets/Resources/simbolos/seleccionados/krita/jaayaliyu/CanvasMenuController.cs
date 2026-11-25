@@ -80,6 +80,7 @@ public class CanvasMenuController : MonoBehaviour
 
     public void Close()
     {
+        if (!isActiveAndEnabled) return;
         if (!_isOpen && !gameObject.activeSelf) return;
 
         if (_currentAnimCoroutine != null)

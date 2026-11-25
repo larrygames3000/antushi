@@ -1336,7 +1336,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u21BA Reiniciar Quiz"
+  m_text: "Volver a intentar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d33b183ca5db9734296f7cd8111e1807, type: 2}
   m_sharedMaterial: {fileID: -7907975807624774403, guid: d33b183ca5db9734296f7cd8111e1807, type: 2}
@@ -1776,7 +1776,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Siguiente \u25B6"
+  m_text: "Siguiente"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d33b183ca5db9734296f7cd8111e1807, type: 2}
   m_sharedMaterial: {fileID: -7907975807624774403, guid: d33b183ca5db9734296f7cd8111e1807, type: 2}

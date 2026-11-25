@@ -54,6 +54,7 @@ namespace WayuuQuiz
         private int _currentQuestionIndex = 0;
         private int _correctCount = 0;
         private bool _isAnswered = false;
+        private bool _showingInstructions;
 
         public int CurrentQuestionIndex => _currentQuestionIndex;
         public int CorrectCount => _correctCount;
@@ -77,7 +78,7 @@ namespace WayuuQuiz
                 restartButton.onClick.AddListener(RestartQuiz);
             }
 
-            StartQuiz();
+            ShowInstructions();
         }
 
         private void EnsurePokeInteractionSupport()
@@ -174,8 +175,23 @@ namespace WayuuQuiz
             };
         }
 
+        private void ShowInstructions()
+        {
+            _showingInstructions = true;
+            resultsPanel.SetActive(false);
+            questionPanel.SetActive(true);
+            indicatorText.text = "Desafío final";
+            questionText.text = $"Responde {questions.Count} preguntas sobre la cultura Wayuu. Al terminar verás tu puntaje.";
+            feedbackText.gameObject.SetActive(false);
+            foreach (var option in optionButtons) option.gameObject.SetActive(false);
+            nextButtonText.text = "Comenzar";
+            nextButton.gameObject.SetActive(true);
+        }
+
         public void StartQuiz()
         {
+            _showingInstructions = false;
+            foreach (var option in optionButtons) option.gameObject.SetActive(true);
             _currentQuestionIndex = 0;
             _correctCount = 0;
             _isAnswered = false;
@@ -276,13 +292,15 @@ namespace WayuuQuiz
                 if (nextButtonText != null)
                 {
                     bool isLast = (_currentQuestionIndex >= questions.Count - 1);
-                    nextButtonText.text = isLast ? "Ver Resultados ▶" : "Siguiente ▶";
+                    nextButtonText.text = isLast ? "Ver resultados" : "Siguiente";
                 }
             }
         }
 
         public void OnNextButtonClicked()
         {
+            if (_showingInstructions) { StartQuiz(); return; }
+            if (!_isAnswered) return;
             if (_currentQuestionIndex < questions.Count - 1)
             {
                 _currentQuestionIndex++;
@@ -320,7 +338,7 @@ namespace WayuuQuiz
 
             if (scoreText != null)
             {
-                scoreText.text = $"Calificación final: {_correctCount} de {total}";
+                scoreText.text = $"Puntaje: {_correctCount}/{total}";
             }
 
             if (percentageText != null)
@@ -330,26 +348,11 @@ namespace WayuuQuiz
 
             if (resultMessageText != null)
             {
-                if (_correctCount == 5)
-                {
-                    resultMessageText.text = "¡Puntaje perfecto! Eres un verdadero conocedor de la cultura y sabiduría Wayuu.";
-                }
-                else if (_correctCount == 4)
-                {
-                    resultMessageText.text = "¡Excelente trabajo! Has respondido correctamente 4 de 5 preguntas.";
-                }
-                else if (_correctCount == 3)
-                {
-                    resultMessageText.text = "¡Buen trabajo! Has respondido correctamente 3 de 5 preguntas.";
-                }
-                else if (_correctCount >= 1)
-                {
-                    resultMessageText.text = $"¡Buen intento! Has respondido {_correctCount} de {total} preguntas. Te invitamos a seguir explorando los saberes Wayuu.";
-                }
-                else
-                {
-                    resultMessageText.text = "¡No te desanimes! Repasa los conocimientos ancestrales e inténtalo de nuevo.";
-                }
+                resultMessageText.text = _correctCount >= 4
+                    ? "¡Gran trabajo! Comparte lo que aprendiste sobre la cultura Wayuu y ayuda a transmitir su memoria."
+                    : _correctCount == 3
+                        ? "¡Buen esfuerzo! Sigue explorando la ranchería para conocer más sobre la cultura Wayuu."
+                        : "¡Sigue aprendiendo! Lo harás mejor la próxima vez.";
             }
         }
 
